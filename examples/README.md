@@ -2,39 +2,109 @@
 
 Argoverse 2 (CC BY-NC-SA 4.0), log ids `18bdf01b-6ba6-30a8-a707-1f1458529d3d`, `194b6c89-8060-3174-b402-308f72cb1c15`, and `0c3bad78-9f1e-395d-a376-2eb7499229fd`. The images are not covered by the Apache License of the code; see the [license](../THIRD_PARTY_LICENSES/Argoverse2_CC-BY-NC-SA-4.0.md).
 
-## AV2 multi-camera frame
+| Example | What it shows | Source |
+|---|---|---|
+| [full_view_example1](full_view_example1/) | 360-1M panorama | YouTube `doKpo7akhFs`, start frame 2982 |
+| [full_view_example2](full_view_example2/) | 360-1M panorama | YouTube `hlS73NQv5Zo`, start frame 1883 |
+| [full_view_example3](full_view_example3/) | 360-1M panorama | YouTube `sFgft01e3jE`, start frame 15689 |
+| [full_view_example4](full_view_example4/) | 360-1M panorama | YouTube `Jux4yomy88s`, start frame 1553 |
+| [full_view_example5](full_view_example5/) | 360-1M panorama | YouTube `xymKyukAkLY`, start frame 10107 |
+| [text_edit_example1](text_edit_example1/) | Text editing | YouTube `gr0ziN4uWpc`, start frame 1932 |
+| [single_view_example1](single_view_example1/) | One perspective image | AV2 log `18bdf01b-6ba6-30a8-a707-1f1458529d3d` |
+| [multi_view_example1](multi_view_example1/) | Multi-camera frame | AV2 log `194b6c89-8060-3174-b402-308f72cb1c15` |
+| [camera_control_example1](camera_control_example1/) | Recorded, left-turn, and straight trajectories | AV2 log `0c3bad78-9f1e-395d-a376-2eb7499229fd` |
 
-### Log 194b6c89
-
-```bash
-python pwp_run.py --cameras examples/av2_194b6c89/FRAME.json --rig_json examples/av2_194b6c89/rig.json \
-  --poses examples/av2_194b6c89/poses.json --prompt_file examples/av2_194b6c89/prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/av2_194b6c89
-```
-
-## AV2 camera control
-
-Log `0c3bad78` pairs [one rig frame](av2_0c3bad78/FRAME.json) with recorded, left-turn, and straight
-trajectories. See [Camera control](../README.md#4-camera-control) for the three commands.
-
-## AV2 single image
-
-Use [the measured front-camera calibration](av2_18bdf01b_front_rig.json) for this photo.
-
-```bash
-python pwp_run.py --image examples/av2_18bdf01b_front.jpg --rig_json examples/av2_18bdf01b_front_rig.json \
-  --poses examples/av2_18bdf01b_front_poses.json --prompt_file examples/av2_18bdf01b_front_prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/image_demo
-```
+See the [Quickstart](../README.md#quickstart) for the first panorama, AV2 examples, and text editing.
+Use [the measured front-camera calibration](single_view_example1/rig.json) for the single image.
+The camera-control example pairs [one rig frame](camera_control_example1/FRAME.json) with the three trajectories.
 
 ## 360-1M panoramas
 
-The [360-1M examples](p360/README.md) include prompts, camera poses and the fetch and run commands.
+Run from the repository root with the PwP environment active and `yt-dlp`, `ffmpeg` and `ffprobe` on
+your PATH. The videos are on YouTube under their owners’ terms. Start frames are zero-based native
+frame indices. Each example includes prompts and camera poses.
+
+### full_view_example2
+
+```bash
+python -m scripts.fetch_360_1m \
+  --id hlS73NQv5Zo \
+  --start 1883 \
+  --out inputs/full_view_example2
+
+python pwp_run.py \
+  --erp inputs/full_view_example2/frame0.png \
+  --poses examples/full_view_example2/poses.json \
+  --prompt_file examples/full_view_example2/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --erode_px 0 \
+  --out outputs/full_view_example2
+```
+
+### full_view_example3
+
+```bash
+python -m scripts.fetch_360_1m \
+  --id sFgft01e3jE \
+  --start 15689 \
+  --out inputs/full_view_example3
+
+python pwp_run.py \
+  --erp inputs/full_view_example3/frame0.png \
+  --poses examples/full_view_example3/poses.json \
+  --prompt_file examples/full_view_example3/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --erode_px 0 \
+  --out outputs/full_view_example3
+```
+
+### full_view_example4
+
+```bash
+python -m scripts.fetch_360_1m \
+  --id Jux4yomy88s \
+  --start 1553 \
+  --out inputs/full_view_example4
+
+python pwp_run.py \
+  --erp inputs/full_view_example4/frame0.png \
+  --poses examples/full_view_example4/poses.json \
+  --prompt_file examples/full_view_example4/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --erode_px 0 \
+  --out outputs/full_view_example4
+```
+
+### full_view_example5
+
+```bash
+python -m scripts.fetch_360_1m \
+  --id xymKyukAkLY \
+  --start 10107 \
+  --out inputs/full_view_example5
+
+python pwp_run.py \
+  --erp inputs/full_view_example5/frame0.png \
+  --poses examples/full_view_example5/poses.json \
+  --prompt_file examples/full_view_example5/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --erode_px 0 \
+  --out outputs/full_view_example5
+```
+
+## Text editing
+
+Frame 1932 of `gr0ziN4uWpc` has its [original caption](text_edit_example1/prompt.txt) and three edits:
+[cloudy](text_edit_example1/prompt_cloudy.txt), [snowy](text_edit_example1/prompt_snowy.txt), and
+[autumn](text_edit_example1/prompt_autumn.txt). The [Text editing](../README.md#5-text-editing)
+commands share one fetched frame and trajectory.
 
 ## Your own data
 
 ```bash
-python pwp_run.py --erp my_panorama.jpg --out outputs/erp_demo
+python pwp_run.py \
+  --erp my_panorama.jpg \
+  --out outputs/erp_demo
 ```
 
 Without `--prompt`, `--prompt_file` or `--poses`, PwP writes the prompt and uses a preset trajectory.
@@ -58,7 +128,10 @@ Template paths are relative to the containing file.
 Any 2:1 equirectangular image, for example 2048x1024. The image centre is the forward direction.
 
 ```bash
-python pwp_run.py --erp my_inputs/panorama.jpg --prompt "A harbour in the morning." --out outputs/panorama
+python pwp_run.py \
+  --erp my_inputs/panorama.jpg \
+  --prompt "A harbour in the morning." \
+  --out outputs/panorama
 ```
 
 ### A perspective photo
@@ -68,7 +141,10 @@ there is no estimate. For a rectified pinhole photo with a known FOV, pass `--hf
 the intrinsics and distortion, pass a one-camera `--rig_json`.
 
 ```bash
-python pwp_run.py --image my_inputs/photo.jpg --prompt "A mountain road." --out outputs/photo
+python pwp_run.py \
+  --image my_inputs/photo.jpg \
+  --prompt "A mountain road." \
+  --out outputs/photo
 ```
 
 ### A multi-camera frame
@@ -81,7 +157,12 @@ python pwp_run.py --image my_inputs/photo.jpg --prompt "A mountain road." --out 
 3. Run:
 
 ```bash
-python pwp_run.py --cameras my_inputs/capture/frame.json --rig_json my_inputs/rig.json --model PwP-Stage2-Driving --prompt "A car drives through a city." --out outputs/rig
+python pwp_run.py \
+  --cameras my_inputs/capture/frame.json \
+  --rig_json my_inputs/rig.json \
+  --model PwP-Stage2-Driving \
+  --prompt "A car drives through a city." \
+  --out outputs/rig
 ```
 
 The schemas are in [../docs/inference.md](../docs/inference.md). Rigs that cover little of the sphere
@@ -94,5 +175,9 @@ Copy [templates/clips.jsonl](templates/clips.jsonl) and [templates/prompts.json]
 point them at your videos, and run:
 
 ```bash
-python pwp_prepare_data.py --manifest my_inputs/clips.jsonl --rig_json my_inputs/rig.json --prompts my_inputs/prompts.json --out data/my_rig
+python pwp_prepare_data.py \
+  --manifest my_inputs/clips.jsonl \
+  --rig_json my_inputs/rig.json \
+  --prompts my_inputs/prompts.json \
+  --out data/my_rig
 ```

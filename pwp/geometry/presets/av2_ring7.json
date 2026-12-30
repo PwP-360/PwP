@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "av2_ring7",
   "nominal": true,
-  "source": "Nominal seven-camera Argoverse 2 ring with a shared optical centre. Use --rig_json for measured calibration (example: examples/av2_194b6c89/rig.json).",
+  "source": "Nominal seven-camera Argoverse 2 ring with a shared optical centre. Use --rig_json for measured calibration (example: examples/multi_view_example1/rig.json).",
   "ego_axes": "forward-left-up",
   "camera_axes": "right-down-forward",
   "length_unit": "m",

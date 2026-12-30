@@ -129,18 +129,30 @@ Never use `uv run` in this repository: it re-syncs the environment without the C
 Fetch frame 0 with `yt-dlp`, `ffmpeg` and `ffprobe` on your PATH, then run PwP.
 
 ```bash
-python -m scripts.fetch_360_1m --id doKpo7akhFs --start 2982 --out inputs/doKpo7akhFs_2982 &&
-python pwp_run.py --erp inputs/doKpo7akhFs_2982/frame0.png --poses examples/p360/doKpo7akhFs_2982/poses.json \
-  --prompt_file examples/p360/doKpo7akhFs_2982/prompt.txt --model PwP-Stage2-Driving --erode_px 0 \
-  --out outputs/doKpo7akhFs
+python -m scripts.fetch_360_1m \
+  --id doKpo7akhFs \
+  --start 2982 \
+  --out inputs/full_view_example1
+
+python pwp_run.py \
+  --erp inputs/full_view_example1/frame0.png \
+  --poses examples/full_view_example1/poses.json \
+  --prompt_file examples/full_view_example1/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --erode_px 0 \
+  --out outputs/full_view_example1
 ```
 
 ### 2. One perspective image
 
 ```bash
-python pwp_run.py --image examples/av2_18bdf01b_front.jpg --rig_json examples/av2_18bdf01b_front_rig.json \
-  --poses examples/av2_18bdf01b_front_poses.json --prompt_file examples/av2_18bdf01b_front_prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/image_demo
+python pwp_run.py \
+  --image examples/single_view_example1/image.jpg \
+  --rig_json examples/single_view_example1/rig.json \
+  --poses examples/single_view_example1/poses.json \
+  --prompt_file examples/single_view_example1/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --out outputs/single_view_example1
 ```
 
 Without `--rig_json`, PwP estimates the FOV with Pi3.
@@ -148,29 +160,45 @@ Without `--rig_json`, PwP estimates the FOV with Pi3.
 ### 3. Multi-camera rig
 
 ```bash
-python pwp_run.py --cameras examples/av2_194b6c89/FRAME.json --rig_json examples/av2_194b6c89/rig.json \
-  --poses examples/av2_194b6c89/poses.json --prompt_file examples/av2_194b6c89/prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/av2_194b6c89
+python pwp_run.py \
+  --cameras examples/multi_view_example1/FRAME.json \
+  --rig_json examples/multi_view_example1/rig.json \
+  --poses examples/multi_view_example1/poses.json \
+  --prompt_file examples/multi_view_example1/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --out outputs/multi_view_example1
 ```
 
-See the [examples](examples/README.md) for the other AV2 rig and 360-1M scenes.
+See the [examples](examples/README.md) for four more 360-1M scenes and where every example comes from.
 
 ### 4. Camera control
 
 Use the same AV2 frame and caption with the recorded, left-turn, and straight trajectories.
 
 ```bash
-python pwp_run.py --cameras examples/av2_0c3bad78/FRAME.json --rig_json examples/av2_0c3bad78/rig.json \
-  --poses examples/av2_0c3bad78/poses_recorded.json --prompt_file examples/av2_0c3bad78/prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/av2_0c3bad78_recorded
+python pwp_run.py \
+  --cameras examples/camera_control_example1/FRAME.json \
+  --rig_json examples/camera_control_example1/rig.json \
+  --poses examples/camera_control_example1/poses_recorded.json \
+  --prompt_file examples/camera_control_example1/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --out outputs/camera_control_example1_recorded
 
-python pwp_run.py --cameras examples/av2_0c3bad78/FRAME.json --rig_json examples/av2_0c3bad78/rig.json \
-  --poses examples/av2_0c3bad78/poses_left_turn.json --prompt_file examples/av2_0c3bad78/prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/av2_0c3bad78_left_turn
+python pwp_run.py \
+  --cameras examples/camera_control_example1/FRAME.json \
+  --rig_json examples/camera_control_example1/rig.json \
+  --poses examples/camera_control_example1/poses_left_turn.json \
+  --prompt_file examples/camera_control_example1/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --out outputs/camera_control_example1_left_turn
 
-python pwp_run.py --cameras examples/av2_0c3bad78/FRAME.json --rig_json examples/av2_0c3bad78/rig.json \
-  --poses examples/av2_0c3bad78/poses_straight.json --prompt_file examples/av2_0c3bad78/prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/av2_0c3bad78_straight
+python pwp_run.py \
+  --cameras examples/camera_control_example1/FRAME.json \
+  --rig_json examples/camera_control_example1/rig.json \
+  --poses examples/camera_control_example1/poses_straight.json \
+  --prompt_file examples/camera_control_example1/prompt.txt \
+  --model PwP-Stage2-Driving \
+  --out outputs/camera_control_example1_straight
 ```
 
 ### 5. Text editing
@@ -178,25 +206,43 @@ python pwp_run.py --cameras examples/av2_0c3bad78/FRAME.json --rig_json examples
 Fetch the frame once. Context mode uses it as an image reference so each prompt can change the scene.
 
 ```bash
-python -m scripts.fetch_360_1m --id gr0ziN4uWpc --start 1932 --out inputs/gr0ziN4uWpc_1932
+python -m scripts.fetch_360_1m \
+  --id gr0ziN4uWpc \
+  --start 1932 \
+  --out inputs/text_edit_example1
 
-python pwp_run.py --erp inputs/gr0ziN4uWpc_1932/frame0.png --poses examples/p360/gr0ziN4uWpc_1932/poses.json \
-  --prompt_file examples/p360/gr0ziN4uWpc_1932/prompt_cloudy.txt --frame0_mode context \
-  --model PwP-Stage2-Driving --out outputs/gr0ziN4uWpc_1932_cloudy
+python pwp_run.py \
+  --erp inputs/text_edit_example1/frame0.png \
+  --poses examples/text_edit_example1/poses.json \
+  --prompt_file examples/text_edit_example1/prompt_cloudy.txt \
+  --frame0_mode context \
+  --seed 2029 \
+  --model PwP-Stage2-Driving \
+  --out outputs/text_edit_example1_cloudy
 
-python pwp_run.py --erp inputs/gr0ziN4uWpc_1932/frame0.png --poses examples/p360/gr0ziN4uWpc_1932/poses.json \
-  --prompt_file examples/p360/gr0ziN4uWpc_1932/prompt_snowy.txt --frame0_mode context \
-  --model PwP-Stage2-Driving --out outputs/gr0ziN4uWpc_1932_snowy
+python pwp_run.py \
+  --erp inputs/text_edit_example1/frame0.png \
+  --poses examples/text_edit_example1/poses.json \
+  --prompt_file examples/text_edit_example1/prompt_snowy.txt \
+  --frame0_mode context \
+  --model PwP-Stage2-Driving \
+  --out outputs/text_edit_example1_snowy
 
-python pwp_run.py --erp inputs/gr0ziN4uWpc_1932/frame0.png --poses examples/p360/gr0ziN4uWpc_1932/poses.json \
-  --prompt_file examples/p360/gr0ziN4uWpc_1932/prompt_autumn.txt --frame0_mode context \
-  --model PwP-Stage2-Driving --out outputs/gr0ziN4uWpc_1932_autumn
+python pwp_run.py \
+  --erp inputs/text_edit_example1/frame0.png \
+  --poses examples/text_edit_example1/poses.json \
+  --prompt_file examples/text_edit_example1/prompt_autumn.txt \
+  --frame0_mode context \
+  --model PwP-Stage2-Driving \
+  --out outputs/text_edit_example1_autumn
 ```
 
 ### Your own data
 
 ```bash
-python pwp_run.py --erp my_panorama.jpg --out outputs/erp_demo
+python pwp_run.py \
+  --erp my_panorama.jpg \
+  --out outputs/erp_demo
 ```
 
 Without `--prompt` or `--prompt_file`, PwP writes the prompt automatically.
@@ -208,7 +254,10 @@ The presets include forward driving (the default), left and right turns, left an
 changes, backward travel, and an in-place rotation.
 
 ```bash
-python pwp_run.py --erp frame0.png --video recording.mp4 --out outputs/recorded_path
+python pwp_run.py \
+  --erp frame0.png \
+  --video recording.mp4 \
+  --out outputs/recorded_path
 ```
 
 ### Web demo
@@ -270,17 +319,27 @@ Adapt PwP to your own camera rig from synchronized multi-camera videos and their
 
 ```bash
 # 1. videos + calibration -> training clips (layout and checks: docs/data_preparation.md)
-python pwp_prepare_data.py --manifest my_data/clips.jsonl --rig_json my_data/rig.json \
-  --prompts my_data/prompts.json --out data/my_rig
+python pwp_prepare_data.py \
+  --manifest my_data/clips.jsonl \
+  --rig_json my_data/rig.json \
+  --prompts my_data/prompts.json \
+  --out data/my_rig
 
 # 2. Stage II from PwP-Stage1-360 (8 GPUs)
-python pwp_train.py stage2 --data data/my_rig/train --init PwP-Stage1-360 --out runs/my_rig
+python pwp_train.py stage2 \
+  --data data/my_rig/train \
+  --init PwP-Stage1-360 \
+  --out runs/my_rig
 
 # 3. convert the newest checkpoint and run it
 ckpt_dir=runs/my_rig/cosmos_transfer2_posttrain/pwp_geometry/stage2_pwp/checkpoints
 python scripts/convert_distcp_to_pt.py "$ckpt_dir/$(cat "$ckpt_dir/latest_checkpoint.txt")/model" runs/my_rig/converted
-python pwp_run.py --model runs/my_rig/converted/model_ema_bf16.pt --preset PwP-Stage2-Driving \
-  --cameras my_capture/FRAME.json --rig_json my_data/rig.json --out outputs/my_rig \
+python pwp_run.py \
+  --model runs/my_rig/converted/model_ema_bf16.pt \
+  --preset PwP-Stage2-Driving \
+  --cameras my_capture/FRAME.json \
+  --rig_json my_data/rig.json \
+  --out outputs/my_rig \
   --prompt "A car drives on a road."
 ```
 
@@ -295,7 +354,9 @@ It has its own Python 3.10 environment, separate from `.venv` above, so the two 
 ```bash
 bash sr/install.sh  # once
 source sr/.venv/bin/activate
-python sr/sr_infer.py --input outputs/erp_demo/pwp.mp4 --output outputs/erp_demo/pwp_4k.mp4
+python sr/sr_infer.py \
+  --input outputs/erp_demo/pwp.mp4 \
+  --output outputs/erp_demo/pwp_4k.mp4
 ```
 
 | | Needed |

@@ -140,7 +140,7 @@ lines up with the photo. Everything outside the photo is generated, frame 0 incl
 python pwp_run.py --image my_photo.jpg --trajectory left --prompt "A living room." --out outputs/image
 ```
 
-For an example of the one-camera schema, see [the AV2 front camera calibration](../examples/av2_18bdf01b_front_rig.json).
+For an example of the one-camera schema, see [the AV2 front camera calibration](../examples/single_view_example1/rig.json).
 `record.json` includes `hfov_deg`, `hfov_source` (`rig_json`, `--hfov`, `pi3_estimate`, or `default`),
 and `pi3_implied_hfov_deg`. If you supplied calibration or a numeric FOV and it differs from the Pi3
 estimate by more than 15 degrees, PwP prints a warning and uses your camera for placement.
@@ -292,7 +292,7 @@ See the [example commands](../examples/README.md) for AV2 rigs, a single AV2 ima
 ### Project-page 360-1M scenes
 
 The first scene is used in the fetch and run example in [the repository README](../README.md).
-Matching poses and prompts are included under `examples/p360/<id>_<start>/`.
+Matching poses and prompts are included under `examples/full_view_example1/ through examples/full_view_example5/ and examples/text_edit_example1/`.
 
 | YouTube ID | Start frame |
 |---|---:|

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "name": "av2_18bdf01b_front",
+  "name": "single_view_example1",
   "ego_axes": "forward-left-up",
   "camera_axes": "right-down-forward",
   "length_unit": "m",
