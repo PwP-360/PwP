@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://pwp-360.github.io/"><img src="https://img.shields.io/badge/Project-Page-2f6db5?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Project Page"></a>
-  <img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv (coming soon)">
+  <a href="https://arxiv.org/abs/2612.46997"><img src="https://img.shields.io/badge/arXiv-2612.46997-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv 2612.46997"></a>
 </p>
 
 <p align="center">
@@ -357,7 +357,7 @@ PwP builds on [NVIDIA Cosmos](https://github.com/nvidia-cosmos/cosmos-transfer2.
 @article{lu2026pwp,
   title   = {{PwP}: Panoramas without Panoramas -- Camera-Controlled {360$^\circ$} Video from Any View via Perspective-Only Adaptation},
   author  = {Lu, Louison and Pan, Qi and Chen, Ting-Hsuan and Huang, Xinyu and He, Wenbin and Zhang, Hengyuan and Wu, Cho-Ying and Wang, Yue and Ren, Liu},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.46997},
   year    = {2026}
 }
 ```
