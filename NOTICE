@@ -1,0 +1,69 @@
+PwP
+Copyright (c) 2026 The PwP Authors.
+
+The PwP code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Built on NVIDIA Cosmos.
+
+-------------------------------------------------------------------------------
+NVIDIA Cosmos-Transfer2.5
+-------------------------------------------------------------------------------
+This repository is based on NVIDIA Cosmos-Transfer2.5
+(https://github.com/nvidia-cosmos/cosmos-transfer2.5), upstream commit 93a76bd,
+licensed under the Apache License, Version 2.0.
+Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Files changed from upstream are listed in docs/UPSTREAM.md and carry the line
+"Modified by The PwP Authors (2026)." under their SPDX header.
+Third-party attributions of upstream: THIRD_PARTY_LICENSES/cosmos-transfer2.5_ATTRIBUTIONS.md.
+
+-------------------------------------------------------------------------------
+Pi3 (dependency, not vendored)
+-------------------------------------------------------------------------------
+Pi3 (https://github.com/yyfz/Pi3) is installed as a pip dependency pinned to
+commit 9fa3ddb3f8d53041f8b2738df404f62223bbaa7b. Its code is licensed under the
+BSD 3-Clause License; see THIRD_PARTY_LICENSES/Pi3_LICENSE. The Pi3 model weights
+(Hugging Face yyfz233/Pi3) are licensed separately under CC BY-NC 4.0 and are
+downloaded at run time.
+
+-------------------------------------------------------------------------------
+Qwen2.5-VL-7B-Instruct (optional, downloaded at run time)
+-------------------------------------------------------------------------------
+Used only with --auto_prompt. Licensed under the Apache License, Version 2.0; see
+THIRD_PARTY_LICENSES/Qwen2.5-VL-7B-Instruct_Apache-2.0.md.
+
+-------------------------------------------------------------------------------
+PwP model weights (PwP-Stage1-360, PwP-Stage2-Driving)
+-------------------------------------------------------------------------------
+The weights are not part of this repository. They are distributed on Hugging Face
+and are derived from NVIDIA Cosmos models.
+
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License.
+
+NVIDIA Open Model License, section 2.1:
+
+If You bypass, disable, reduce the efficacy of, or circumvent any technical limitation, safety
+guardrail or associated safety guardrail hyperparameter, encryption, security, digital rights
+management, or authentication mechanism (collectively "Guardrail") contained in the Model without a
+substantially similar Guardrail appropriate for your use case, your rights under this Agreement will
+automatically terminate.
+
+See THIRD_PARTY_LICENSES/NVIDIA_Open_Model_License.md. The PwP weights are
+released for non-commercial use only.
+
+Dataset credits for PwP-Stage2-Driving: Waymo Open Dataset and Argoverse 2.
+
+This model was made using the Waymo Open Dataset, provided by Waymo LLC under the
+Waymo Dataset License Agreement for Non-Commercial Use, available at
+waymo.com/open/terms, and your access and use of such work are governed by the
+terms and conditions therein.
+
+PwP-Stage2-Driving is released under the Waymo Dataset License Agreement for
+Non-Commercial Use, and any further downstream use or modification of it is
+subject to the terms of that Agreement, including the non-commercial restrictions
+of its Section 4. It must not be used in the operation of a vehicle or to assist
+in the operation of a vehicle, or in any production system. See
+THIRD_PARTY_LICENSES/Waymo_Dataset_License_NonCommercial.md.
+
+Argoverse 2 data (c) 2021 Argo AI, licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).
+See THIRD_PARTY_LICENSES/Argoverse2_CC-BY-NC-SA-4.0.md.

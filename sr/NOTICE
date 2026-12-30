@@ -1,0 +1,24 @@
+PwP 360-degree video super-resolution
+
+This folder builds on third-party work:
+
+1. STCDiT (https://github.com/JyChen9811/STCDiT), commit 7c4be6e2774b1bdf51658d1e495a0a3a3ace3772.
+   - Its code is not stored in this repository. scripts/fetch_stcdit.sh fetches it from the STCDiT repository into
+     stcdit/ (an unmodified subset, see stcdit/UPSTREAM.md).
+   - train/train_stcdit_large.patch holds our changes to its train/train_wan_i2v_large.py; the same script applies it
+     and writes train/train_stcdit_large.py. model.py calls the STCDiT pipeline the way its
+     Inference/test_STCDiT_large.py does.
+   - Training starts from STCDiT's released checkpoint large_5k.bin, which train/train.sh downloads from ModelScope
+     (junyangchen/STCDiT_ckpt). It is not redistributed here.
+
+2. DiffSynth-Studio (https://github.com/modelscope/DiffSynth-Studio), Apache License 2.0.
+   STCDiT's diffsynth package (stcdit/diffsynth/) is derived from it.
+   train/prepare_tensors.py (patch_vae_gpu) contains a modified copy of WanVideoVAE.tiled_encode and
+   WanVideoVAE.encode from its diffsynth/models/wan_video_vae.py: the video, the tiles and the accumulation stay on
+   the GPU instead of being moved to the CPU.
+
+3. Wan2.1 (https://github.com/Wan-Video/Wan2.1), Apache License 2.0.
+   The base model Wan2.1-I2V-14B-720P is downloaded at run time from the Hugging Face Hub
+   (Wan-AI/Wan2.1-I2V-14B-720P). It is not redistributed here.
+
+The text of the Apache License 2.0 is in licenses/Apache-2.0.txt.

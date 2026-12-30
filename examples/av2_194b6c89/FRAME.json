@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "capture_id": "av2_194b6c89_frame0",
+  "timestamp_unit": "ns",
+  "cameras": [
+    {
+      "id": "ring_front_center",
+      "image": "ring_front_center.jpg",
+      "timestamp_ns": 315965718299927210
+    },
+    {
+      "id": "ring_front_left",
+      "image": "ring_front_left.jpg",
+      "timestamp_ns": 315965718287425438
+    },
+    {
+      "id": "ring_front_right",
+      "image": "ring_front_right.jpg",
+      "timestamp_ns": 315965718312451246
+    },
+    {
+      "id": "ring_side_left",
+      "image": "ring_side_left.jpg",
+      "timestamp_ns": 315965718322412938
+    },
+    {
+      "id": "ring_side_right",
+      "image": "ring_side_right.jpg",
+      "timestamp_ns": 315965718327482494
+    },
+    {
+      "id": "ring_rear_left",
+      "image": "ring_rear_left.jpg",
+      "timestamp_ns": 315965718307428266
+    },
+    {
+      "id": "ring_rear_right",
+      "image": "ring_rear_right.jpg",
+      "timestamp_ns": 315965718292441190
+    }
+  ],
+  "max_skew_ns": 50000000
+}

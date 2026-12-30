@@ -1,0 +1,6 @@
+# put in place by scripts/fetch_stcdit.sh
+stcdit/diffsynth/
+stcdit/Inference/
+train/train_stcdit_large.py
+__pycache__/
+*.pyc

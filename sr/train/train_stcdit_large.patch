@@ -1,0 +1,262 @@
+--- a/train/train_wan_i2v_large.py
++++ b/train/train_wan_i2v_large.py
+@@ -1,3 +1,13 @@
++# Train STCDiT-Large on prepared 360-degree video tensors.
++# STC_CROP_T, STC_CROP_H and STC_CROP_W set the latent crop dimensions.
++# STC_FP32_TRAINABLE selects float32 (1, the default) or bfloat16 (0) for trainable tensors.
++# STC_SAMPLER_SEED selects the sampler seed; STC_SAMPLER_SKIP skips that many batches.
++# STC_LOG_PATHS logs file names, crop dimensions, key frames, loss and diffusion time step.
++# STC_VAL_DIR enables checkpoint validation on tensors in that directory.
++# STC_VAL_BASE validates at startup; STC_VAL_LOG sets the validation results file.
++# STC_VAL_PATIENCE and STC_VAL_MIN_DELTA control early stopping.
++# STC_STEP_OFFSET adds an offset to the step numbers in the validation log.
++# Pass --training_strategy ddp to use distributed data parallel training.
+ import torch, os, imageio, argparse
+ from torchvision.transforms import v2
+ from einops import rearrange
+@@ -5,7 +15,7 @@
+ import pandas as pd
+ import sys
+ import torch.distributed as dist
+-sys.path.append('/home/notebook/data/group/cjy/STCDiT-main')
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'stcdit'))
+ from diffsynth import ModelManager, load_state_dict, save_video
+ from diffsynth.pipelines.wan_video_i2v_large import WanVideoPipeline_i2v_large as WanVideoPipeline
+ from peft import LoraConfig, inject_adapter_in_model
+@@ -104,6 +114,9 @@
+                 if any(k in name for k in training_layer_key_param):
+                     param.requires_grad = True
+                     print(f"Set requires_grad=True for: {name}")
++            for _p in self.pipe.denoising_model().parameters():  # every trainable tensor in fp32
++                if _p.requires_grad and os.environ.get('STC_FP32_TRAINABLE', '1') == '1':  # 0 uses bfloat16
++                    _p.data = _p.data.float()
+ 
+         elif train_architecture == "lora_v2":
+             self.add_lora_to_model(
+@@ -168,6 +181,9 @@
+         prompt_emb = batch["prompt_emb"].to(self.device)
+         image_emb = {}
+         key_frame_idx = batch["key_idx_list"].to(self.device)
++        if os.environ.get('STC_LOG_PATHS'):
++            print(f"step {self.global_step} {[os.path.basename(p) for p in batch['path']]} "
++                  f"crop {tuple(batch['latents'].shape)} key {batch['key_idx_list'].tolist()}", flush=True)
+         self.pipe.device = self.device
+         noise = torch.randn_like(latents)
+         timestep_id = torch.randint(0, self.pipe.scheduler.num_train_timesteps, (1,))
+@@ -183,6 +199,9 @@
+         )
+         loss = torch.nn.functional.mse_loss(noise_pred.float(), training_target.float())
+         loss = loss * self.pipe.scheduler.training_weight(timestep)
++        if os.environ.get('STC_LOG_PATHS'):
++            import time as _t
++            print(f"loss {self.global_step} {loss.item():.6f} t {float(timestep):.0f} at {_t.time():.1f}", flush=True)
+ 
+ 
+ 
+@@ -436,7 +455,7 @@
+         "--training_strategy",
+         type=str,
+         default="auto",
+-        choices=["auto", "deepspeed_stage_1", "deepspeed_stage_2", "deepspeed_stage_3"],
++        choices=["auto", "ddp", "ddp_find_unused_parameters_true", "deepspeed_stage_1", "deepspeed_stage_2", "deepspeed_stage_3"],
+         help="Training strategy",
+     )
+     parser.add_argument(
+@@ -514,10 +533,15 @@
+         self.steps_per_epoch = steps_per_epoch
+ 
+         self.total_batches = steps_per_epoch
++        self.seed = int(os.environ.get('STC_SAMPLER_SEED', seed))
++        self.skip = int(os.environ.get('STC_SAMPLER_SKIP', 0))
+         self.batch_size = 1
+         self.image_indices = list(zip(image_paths, ['image'] * len(image_paths), range(len(image_paths))))
+         self.video_indices = list(zip(video_paths, ['video'] * len(video_paths), range(len(video_paths))))
++        prob_map = dict(zip(['image', 'video'], self.data_prob))
+         for data_type, batch_size in self.batch_size_map.items():
++            if prob_map[data_type] == 0 and batch_size == 0:  # Skip empty image batches during video-only training.
++                continue
+             if batch_size < self.num_replicas or batch_size % self.num_replicas != 0:
+                 raise ValueError(
+                     f"{data_type} batch size ({batch_size}) must be divisible by "
+@@ -533,7 +557,7 @@
+         image_pos = 0
+         video_pos = 0
+ 
+-        for _ in range(self.total_batches):
++        for _i in range(self.skip + self.total_batches):
+             data_type = rng.choice(['image', 'video'], p=self.data_prob)
+             batch_size = self.batch_size_map[data_type]
+             per_rank = batch_size // self.num_replicas
+@@ -555,12 +579,82 @@
+                 batch = video_pool[video_pos:video_pos + batch_size]
+                 video_pos += batch_size
+             
+-            yield batch[self.rank * per_rank:(self.rank + 1) * per_rank]
++            if _i >= self.skip:
++                yield batch[self.rank * per_rank:(self.rank + 1) * per_rank]
+ 
+     def __len__(self):
+         return self.total_batches
++
++
++# ---- in-process held-out validation + early stopping (env STC_VAL_DIR) ----
++import json as _json, hashlib as _hashlib
++_VAL_TIDS, _VAL_TOPS, _VAL_LEFT, _VAL_CT, _VAL_CH, _VAL_CW = (150, 450, 750), (0, 120), 180, 7, 60, 120
++
++
++def _sr_val_epoch_start(self):
++    self._sr_acc = torch.zeros(2, device=self.device, dtype=torch.float64)
++
++
++def _sr_val_step(self, batch, batch_idx):
++    path = batch[0]
++    d = torch.load(path, weights_only=True, map_location="cpu")
++    key = []
++    for n in d["video_chunk_idx"]:
++        key += [1] + [0] * (n - 1)
++    kidx = [i for i, v in enumerate(key[:_VAL_CT]) if v == 1][:3] or [0]
++    ctx = d["prompt_emb"]["context"][0][None].to(self.device)
++    net = self.pipe.denoising_model(); self.pipe.device = self.device
++    with torch.no_grad():
++        for top in _VAL_TOPS:
++            sl = (slice(None), slice(None, _VAL_CT), slice(top, top + _VAL_CH), slice(_VAL_LEFT, _VAL_LEFT + _VAL_CW))
++            lat = d["latents"][sl][None].to(self.device); lq = d["lq_latents"][sl][None].to(self.device)
++            for tid in _VAL_TIDS:
++                seed = int(_hashlib.md5(f"{os.path.basename(path)}:{top}:{tid}".encode()).hexdigest()[:8], 16)
++                noise = torch.randn(lat.shape, generator=torch.Generator().manual_seed(seed)).to(self.device, lat.dtype)
++                t = self.pipe.scheduler.timesteps[tid:tid + 1].to(dtype=self.pipe.torch_dtype, device=self.device)
++                pred = net(self.pipe.scheduler.add_noise(lat, noise, t), lq_input=lq, key_frame_idx=torch.tensor([kidx], device=self.device),
++                           timestep=t, context=ctx, **self.pipe.prepare_extra_input(lat))
++                mse = torch.nn.functional.mse_loss(pred.float(), self.pipe.scheduler.training_target(lat, noise, t).float())
++                self._sr_acc += torch.stack([mse.detach().double(), torch.ones((), device=self.device, dtype=torch.float64)])
++    return None
++
++
++def _sr_val_epoch_end(self):
++    acc = self._sr_acc.clone()
++    if dist.is_available() and dist.is_initialized():
++        dist.all_reduce(acc)
++    self._sr_val = (acc[0] / acc[1].clamp(min=1)).item(); self._sr_val_n = int(acc[1].item())
+ 
+ 
++class _SRValCallback(pl.Callback):
++    def __init__(self):
++        self.log_path = os.environ.get("STC_VAL_LOG", ""); self.offset = int(os.environ.get("STC_STEP_OFFSET", "0"))
++        self.patience = int(os.environ.get("STC_VAL_PATIENCE", "2")); self.min_delta = float(os.environ.get("STC_VAL_MIN_DELTA", "0.005"))
++        self.hist = _json.load(open(self.log_path)) if self.log_path and os.path.exists(self.log_path) else {}
++
++    def on_validation_end(self, trainer, pl_module):
++        if trainer.sanity_checking:
++            return
++        step = self.offset + trainer.global_step
++        name = "base" if getattr(trainer.state.fn, "value", str(trainer.state.fn)) == "validate" else f"step{step}"
++        self.hist[name] = {"mse": pl_module._sr_val, "n": pl_module._sr_val_n, "time": time.time()}
++        best, since = float("inf"), 0
++        for _, m in sorted((int(k[4:]), v["mse"]) for k, v in self.hist.items() if k.startswith("step")):
++            if m < best * (1 - self.min_delta):
++                best, since = m, 0
++            else:
++                since += 1
++        if trainer.is_global_zero:
++            print(f"VAL {name}: mse {pl_module._sr_val:.6f} over {pl_module._sr_val_n} | best {best:.6f} | checkpoints without gain {since}", flush=True)
++            if self.log_path:
++                _json.dump(self.hist, open(self.log_path + ".tmp", "w"), indent=1); os.replace(self.log_path + ".tmp", self.log_path)
++        if name != "base" and since >= self.patience:
++            trainer.should_stop = True
++            if trainer.is_global_zero:
++                open(os.path.join(trainer.default_root_dir, "STOPPED_EARLY"), "w").write(f"{step}\n")
++                print(f"EARLY STOP at step {step}", flush=True)
++
++
+ def train(args):
+ 
+     def expand_pattern(lst):
+@@ -603,8 +697,8 @@
+         return balanced, retained_indices
+         
+     def collate_fn(batch):
+-        crop_size = 60 # latent hw size 60*60 -> video size 480 *480
+-        crop_frames = 9 # latent T size 9
++        crop_h = int(os.environ.get('STC_CROP_H', 60)); crop_w = int(os.environ.get('STC_CROP_W', 60))
++        crop_frames = int(os.environ.get('STC_CROP_T', 9))
+ 
+         LQ_list = []
+         GT_list = []
+@@ -615,20 +709,20 @@
+         for example in batch:
+             if example["dataset_type"] == 'image':
+                 _, _, h, w = example["lq_latents"].shape
+-                top = random.randint(0, max(h - crop_size, 0))
+-                left = random.randint(0, max(w - crop_size, 0))
+-                LQ = example["lq_latents"][:, :, top:top+crop_size, left:left+crop_size]
+-                GT = example["latents"][:, :, top:top+crop_size, left:left+crop_size]
++                top = random.randint(0, max(h - crop_h, 0))
++                left = random.randint(0, max(w - crop_w, 0))
++                LQ = example["lq_latents"][:, :, top:top+crop_h, left:left+crop_w]
++                GT = example["latents"][:, :, top:top+crop_h, left:left+crop_w]
+                 key_idx = [1]
+ 
+             else:
+                 _, T, h, w = example["lq_latents"].shape
+                 key_idx = expand_pattern(example["video_chunk_idx"])
+                 t_begin = random.randint(0, T - crop_frames)
+-                top = random.randint(0, max(h - crop_size, 0))
+-                left = random.randint(0, max(w - crop_size, 0))
+-                LQ = example["lq_latents"][:, t_begin:t_begin+crop_frames, top:top+crop_size, left:left+crop_size]
+-                GT = example["latents"][:, t_begin:t_begin+crop_frames, top:top+crop_size, left:left+crop_size]
++                top = random.randint(0, max(h - crop_h, 0))
++                left = random.randint(0, max(w - crop_w, 0))
++                LQ = example["lq_latents"][:, t_begin:t_begin+crop_frames, top:top+crop_h, left:left+crop_w]
++                GT = example["latents"][:, t_begin:t_begin+crop_frames, top:top+crop_h, left:left+crop_w]
+                 key_idx = key_idx[t_begin:t_begin+crop_frames]
+ 
+             LQ_list.append(LQ)
+@@ -689,6 +783,10 @@
+         num_workers=args.dataloader_num_workers
+     )
+ 
++    if os.environ.get('STC_VAL_DIR'):  # in-process held-out validation
++        LightningModelForTrain.validation_step = _sr_val_step
++        LightningModelForTrain.on_validation_epoch_start = _sr_val_epoch_start
++        LightningModelForTrain.on_validation_epoch_end = _sr_val_epoch_end
+     model = LightningModelForTrain(
+         dit_path=args.dit_path,
+         learning_rate=args.learning_rate,
+@@ -702,6 +800,10 @@
+     )
+     tensor_logger = TensorBoardLogger(save_dir=os.path.join(args.output_path, "tensorboardlog"),name="v1")
+     logger = [tensor_logger]
++    if os.environ.get('WANDB_PROJECT'):  # live loss curves
++        from pytorch_lightning.loggers import WandbLogger
++        logger.append(WandbLogger(project=os.environ['WANDB_PROJECT'], name=os.environ.get('WANDB_NAME'),
++                                  save_dir=args.output_path, config=vars(args)))
+ 
+     trainer = pl.Trainer(
+         max_epochs=args.max_epochs,
+@@ -711,14 +813,24 @@
+         strategy=args.training_strategy,
+         default_root_dir=args.output_path,
+         accumulate_grad_batches=args.accumulate_grad_batches,
+-        callbacks=[pl.pytorch.callbacks.ModelCheckpoint(save_top_k=-1, every_n_train_steps=args.checkpoint_every_n_train_steps)],
++        callbacks=[pl.pytorch.callbacks.ModelCheckpoint(save_top_k=-1, every_n_train_steps=args.checkpoint_every_n_train_steps)]
++                  + ([_SRValCallback()] if os.environ.get('STC_VAL_DIR') else []),
+         logger=logger,
+         log_every_n_steps=1,
+         val_check_interval = args.val_check_interval,
+         use_distributed_sampler=False,
+     )
+     print(f"local_rank {trainer.local_rank}")
+-    trainer.fit(model, train_dataloader(trainer.local_rank), val_dataloader)
++    if os.environ.get('STC_VAL_DIR'):  # validation every val_check_interval steps, test files sharded over the ranks
++        _vf = sorted(glob(os.path.join(os.environ['STC_VAL_DIR'], '*.tensors.pth')))
++        _mine = _vf[trainer.global_rank::trainer.world_size] or _vf[:1]  # every rank needs >= 1 file, or the all-reduce hangs
++        _vl = DataLoader(_mine, batch_size=1, collate_fn=lambda b: b, num_workers=0)
++        print(f'validation: {len(_vf)} test files, {len(_mine)} on rank {trainer.global_rank}', flush=True)
++        if os.environ.get('STC_VAL_BASE') == '1':
++            trainer.validate(model, _vl)
++        trainer.fit(model, train_dataloader(trainer.local_rank), _vl)
++    else:
++        trainer.fit(model, train_dataloader(trainer.local_rank))
+ 
+ 
+ if __name__ == '__main__':

@@ -1,0 +1,9 @@
+# Extra packages for sr/train/ (install after requirements.txt).
+lightning==2.5.1
+pytorch-lightning==2.5.1
+torchmetrics==1.7.1
+lightning-utilities==0.14.3
+tensorboard==2.19.0
+tensorboardX==2.6.2.2
+pandas==2.2.3
+PyYAML==6.0.3

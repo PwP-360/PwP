@@ -1,0 +1,25 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment and packaging
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Outputs, data and weights (the docs write data/<name> and runs/<name> in the repository root)
+outputs/
+/runs/
+/data/
+checkpoints/
+*.pt
+*.safetensors
+
+# macOS
+.DS_Store
+
+# Local agent files
+.codex_tasks/
+AGENTS.md

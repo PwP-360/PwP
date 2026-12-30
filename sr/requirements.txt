@@ -1,0 +1,27 @@
+# Python 3.10, Linux, one NVIDIA GPU. Install PyTorch first, from the index of your CUDA version, then the rest:
+#   pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+#   pip install -r sr/requirements.txt
+# ffmpeg and ffprobe must be on PATH (e.g. apt install ffmpeg).
+torch==2.7.1
+torchvision==0.22.1
+numpy==1.26.4
+transformers==4.46.2
+tokenizers==0.20.3
+peft==0.15.2
+accelerate==1.6.0
+einops==0.8.1
+safetensors==0.5.3
+sentencepiece==0.2.0
+protobuf==6.30.2
+ftfy==6.3.1
+regex==2024.11.6
+modelscope==1.25.0
+huggingface-hub==0.30.2
+hf_xet==1.0.5
+imageio==2.37.0
+imageio-ffmpeg==0.6.0
+decord==0.6.0
+opencv-python-headless==4.11.0.86
+pillow==11.3.0
+tqdm==4.67.1
+matplotlib==3.10.3

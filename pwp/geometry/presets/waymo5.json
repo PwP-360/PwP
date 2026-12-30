@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "name": "waymo5",
+  "nominal": true,
+  "source": "Nominal five-camera layout. Use --rig_json for measured calibration.",
+  "notes": "Yaws FRONT 0, FRONT_LEFT +45, FRONT_RIGHT -45, SIDE_LEFT +90, SIDE_RIGHT -90 deg (ego yaw positive toward the left), rounded nominal values of the public Waymo Open Dataset five-camera layout. Image sizes 1920x1280 (front three) and 1920x886 (sides) and HFOV 50.4 deg: generic public Waymo Open Dataset camera description, approximate. NOMINAL geometry, not calibration: level square-pixel pinholes, principal point at the image centre, all cameras share one nominal optical centre (0, 0, 1.6) m (rotation-only rig, no parallax; the height does not change the projection). No value is copied from a dataset calibration file. For real data pass the actual calibration with --rig_json.",
+  "ego_axes": "forward-left-up",
+  "camera_axes": "right-down-forward",
+  "length_unit": "m",
+  "center_camera": "FRONT",
+  "projection": {
+    "type": "common_center_sphere",
+    "center": "mean_camera_center",
+    "sphere_radius_m": 100.0,
+    "blend": "winner",
+    "feather_px": 32.0
+  },
+  "cameras": [
+    {
+      "id": "FRONT",
+      "width": 1920,
+      "height": 1280,
+      "model": "pinhole",
+      "K": [
+        [
+          2040.103846230915,
+          0.0,
+          959.5
+        ],
+        [
+          0.0,
+          2040.103846230915,
+          639.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_ego_from_camera": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          1.6
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rectified": true
+    },
+    {
+      "id": "FRONT_LEFT",
+      "width": 1920,
+      "height": 1280,
+      "model": "pinhole",
+      "K": [
+        [
+          2040.103846230915,
+          0.0,
+          959.5
+        ],
+        [
+          0.0,
+          2040.103846230915,
+          639.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_ego_from_camera": [
+        [
+          0.707106781187,
+          0.0,
+          0.707106781187,
+          0.0
+        ],
+        [
+          -0.707106781187,
+          0.0,
+          0.707106781187,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          1.6
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rectified": true
+    },
+    {
+      "id": "FRONT_RIGHT",
+      "width": 1920,
+      "height": 1280,
+      "model": "pinhole",
+      "K": [
+        [
+          2040.103846230915,
+          0.0,
+          959.5
+        ],
+        [
+          0.0,
+          2040.103846230915,
+          639.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_ego_from_camera": [
+        [
+          -0.707106781187,
+          0.0,
+          0.707106781187,
+          0.0
+        ],
+        [
+          -0.707106781187,
+          0.0,
+          -0.707106781187,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          1.6
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rectified": true
+    },
+    {
+      "id": "SIDE_LEFT",
+      "width": 1920,
+      "height": 886,
+      "model": "pinhole",
+      "K": [
+        [
+          2040.103846230915,
+          0.0,
+          959.5
+        ],
+        [
+          0.0,
+          2040.103846230915,
+          442.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_ego_from_camera": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          1.6
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rectified": true
+    },
+    {
+      "id": "SIDE_RIGHT",
+      "width": 1920,
+      "height": 886,
+      "model": "pinhole",
+      "K": [
+        [
+          2040.103846230915,
+          0.0,
+          959.5
+        ],
+        [
+          0.0,
+          2040.103846230915,
+          442.5
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_ego_from_camera": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          1.6
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rectified": true
+    }
+  ]
+}

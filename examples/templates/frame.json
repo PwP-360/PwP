@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "capture_id": "my_capture_0001",
+  "timestamp_unit": "ns",
+  "cameras": [
+    {
+      "id": "cam_000",
+      "image": "images/cam_000.jpg",
+      "timestamp_ns": 1700000000000000000
+    },
+    {
+      "id": "cam_045",
+      "image": "images/cam_045.jpg",
+      "timestamp_ns": 1700000000000001000
+    },
+    {
+      "id": "cam_090",
+      "image": "images/cam_090.jpg",
+      "timestamp_ns": 1700000000000002000
+    },
+    {
+      "id": "cam_135",
+      "image": "images/cam_135.jpg",
+      "timestamp_ns": 1700000000000003000
+    },
+    {
+      "id": "cam_180",
+      "image": "images/cam_180.jpg",
+      "timestamp_ns": 1700000000000004000
+    },
+    {
+      "id": "cam_225",
+      "image": "images/cam_225.jpg",
+      "timestamp_ns": 1700000000000005000
+    },
+    {
+      "id": "cam_270",
+      "image": "images/cam_270.jpg",
+      "timestamp_ns": 1700000000000006000
+    },
+    {
+      "id": "cam_315",
+      "image": "images/cam_315.jpg",
+      "timestamp_ns": 1700000000000007000
+    }
+  ],
+  "max_skew_ns": 50000000,
+  "notes": "One synchronized capture of rig_dense8.json; image paths are relative to this file."
+}

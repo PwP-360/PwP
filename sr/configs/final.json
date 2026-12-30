@@ -1,0 +1,64 @@
+{
+  "name": "pwp_sr_stcdit_large",
+  "description": "STCDiT-Large super-resolution for 360-degree video. Upscales 1024x512 ERP to 3840x1920 ERP in 10 sampling steps.",
+
+  "checkpoint": {
+    "hf_repo": "JingShuo66/PwP-SR",
+    "hf_revision": "b07d4aebeb7a04680b5cbe74ca399f99bf4ad2af",
+    "filename": "pwp_sr_stcdit_large_step2000.ckpt",
+    "bytes": 2630320058,
+    "sha256": "f396e17a7770c2435f685fcc2a59ad6ac32ac43f8a4161d7148f7965bfb78ddc",
+    "tensors": 1053
+  },
+
+  "base_model": {
+    "hf_repo": "Wan-AI/Wan2.1-I2V-14B-720P",
+    "hf_revision": "8823af45fcc58a8aa999a54b04be9abc7d2aac98",
+    "allow_patterns": [
+      "diffusion_pytorch_model-*.safetensors",
+      "diffusion_pytorch_model.safetensors.index.json",
+      "config.json",
+      "google/umt5-xxl/*",
+      "models_t5_umt5-xxl-enc-bf16.pth",
+      "Wan2.1_VAE.pth"
+    ],
+    "files": {
+      "diffusion_pytorch_model-00001-of-00007.safetensors": {"bytes": 9847223624, "sha256": "3c36c371b3060931770f693f22253a7de7c76fc79cffb0ab08032fb5a04784e4"},
+      "diffusion_pytorch_model-00002-of-00007.safetensors": {"bytes": 9797021016, "sha256": "eb465c3d3ec91bf5562f8f9c1a7cbb010266012f255d05d0d5c8815524a1dd43"},
+      "diffusion_pytorch_model-00003-of-00007.safetensors": {"bytes": 9797041744, "sha256": "072ebcc282f2d35c016c22fbc46e1c8eefa85745b9038ca4eea9e34cf4a47186"},
+      "diffusion_pytorch_model-00004-of-00007.safetensors": {"bytes": 9692142864, "sha256": "3b3e8561340ad1d43e4569912810fdc24f83ddbcf4f2863c968114479113324b"},
+      "diffusion_pytorch_model-00005-of-00007.safetensors": {"bytes": 9692142864, "sha256": "9700f2ba6194aad23a458adc6e73352ea982a0b1c7606f459cd3e559eacc270d"},
+      "diffusion_pytorch_model-00006-of-00007.safetensors": {"bytes": 9692142864, "sha256": "148e81b477494ef9590acd8983f45116d4684919659ea2c0e747050458aa2346"},
+      "diffusion_pytorch_model-00007-of-00007.safetensors": {"bytes": 7061933536, "sha256": "19f7ff97683bdbe3ee9ddada6f85d3e5d91a9b871a3beffdb5f19a1cc6208647"},
+      "models_t5_umt5-xxl-enc-bf16.pth": {"bytes": 11361920418, "sha256": "7cace0da2b446bbbbc57d031ab6cf163a3d59b366da94e5afe36745b746fd81d"},
+      "Wan2.1_VAE.pth": {"bytes": 507609880, "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981"}
+    }
+  },
+
+  "input": {"width": 1024, "height": 512, "min_frames": 9},
+  "geometry": {
+    "pad_px": 128,
+    "scale": 3.75,
+    "canvas": [4800, 1920],
+    "crop_px": 480,
+    "output": [3840, 1920]
+  },
+
+  "sampler": {
+    "num_inference_steps": 10,
+    "sigma_shift": 0.5,
+    "cfg_scale": 1.0,
+    "seed": 42,
+    "prompt": "",
+    "negative_prompt": "色调艳丽，过曝，静态，细节模糊不清，画面，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，畸形的，杂乱的背景"
+  },
+  "tiling": {
+    "max_process_width": 1280,
+    "max_process_height": 1024,
+    "tile_frame_kernel": 21,
+    "lq_encode_tile_size": [64, 64],
+    "lq_encode_tile_stride": [56, 56]
+  },
+  "segmentation": {"minimal_segment_length": 9},
+  "lora": {"rank": 128, "alpha": 128, "target_modules": "q,k,v,o,ffn.0,ffn.2"}
+}
