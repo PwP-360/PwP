@@ -56,8 +56,9 @@ Choose at most one camera trajectory option.
 PwP adds the training quality prefix `A realistic high-quality 360-degree equirectangular video.`
 to custom and automatic prompts unless they already start with it.
 
-For multi-camera and single-image inputs, PwP also asks the model not to draw the ego vehicle's hood or roof;
-panoramas keep their own car body. `--negative_prompt TEXT` appends your own terms to the negative prompt. In `record.json`,
+The default negative prompt includes pedestrian terms for all inputs. For `--cameras` and `--image`, it also includes
+terms for the ego vehicle's hood, roof, and car body; panoramas keep their own car body.
+`--negative_prompt TEXT` appends your own terms to the negative prompt. In `record.json`,
 `inference.negative_prompt` stores the exact text and `inference.negative_prompt_source` is
 `default`, `default+ego_vehicle`, or either followed by `+--negative_prompt`; `inference.negative_prompt_user` contains the added text or null.
 

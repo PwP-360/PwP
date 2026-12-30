@@ -139,7 +139,7 @@ python pwp_run.py --erp inputs/doKpo7akhFs_2982/frame0.png --poses examples/p360
 
 ```bash
 python pwp_run.py --image examples/av2_18bdf01b_front.jpg --rig_json examples/av2_18bdf01b_front_rig.json \
-  --poses examples/av2_18bdf01b_front_poses.json --prompt_file examples/av2_18bdf01b/prompt.txt \
+  --poses examples/av2_18bdf01b_front_poses.json --prompt_file examples/av2_18bdf01b_front_prompt.txt \
   --model PwP-Stage2-Driving --out outputs/image_demo
 ```
 

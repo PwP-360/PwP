@@ -47,11 +47,10 @@ FRAME0_MODES = ("hardlock", "context")
 MASTER_PORT = 12345
 TIMEOUT_S = 86400
 DEFAULT_LOCK_STEPS = 20
-_DEFAULT_NEGATIVE_SUFFIX = (
-    ", pedestrians, people, person, crowd, walking people, car hood, vehicle hood, bonnet, dashboard, "
-    "the front of the ego car visible at the bottom of the frame"
-)
+_DEFAULT_NEGATIVE_SUFFIX = ", pedestrians, people, person, crowd, walking people"
+# Camera and image inputs only: a panorama keeps its own car body, so its prompt must not erase it.
 EGO_VEHICLE_NEGATIVE = (
+    "car hood, vehicle hood, bonnet, dashboard, the front of the ego car visible at the bottom of the frame. "
     "The ego vehicle's hood, bonnet, roof, roof rack, sunroof, dashboard or car body visible at the bottom of the frame. "
     "A car roof below the camera."
 )

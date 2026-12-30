@@ -4,14 +4,6 @@ Argoverse 2 (CC BY-NC-SA 4.0), log ids `18bdf01b-6ba6-30a8-a707-1f1458529d3d`, `
 
 ## AV2 multi-camera frame
 
-### Log 18bdf01b
-
-```bash
-python pwp_run.py --cameras examples/av2_18bdf01b/FRAME.json --rig_json examples/av2_18bdf01b/rig.json \
-  --poses examples/av2_18bdf01b/poses.json --prompt_file examples/av2_18bdf01b/prompt.txt \
-  --model PwP-Stage2-Driving --out outputs/av2_18bdf01b
-```
-
 ### Log 194b6c89
 
 ```bash
@@ -31,7 +23,7 @@ Use [the measured front-camera calibration](av2_18bdf01b_front_rig.json) for thi
 
 ```bash
 python pwp_run.py --image examples/av2_18bdf01b_front.jpg --rig_json examples/av2_18bdf01b_front_rig.json \
-  --poses examples/av2_18bdf01b_front_poses.json --prompt_file examples/av2_18bdf01b/prompt.txt \
+  --poses examples/av2_18bdf01b_front_poses.json --prompt_file examples/av2_18bdf01b_front_prompt.txt \
   --model PwP-Stage2-Driving --out outputs/image_demo
 ```
 
